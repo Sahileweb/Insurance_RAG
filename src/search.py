@@ -1,6 +1,8 @@
+import os
 from pathlib import Path
 import chromadb
-from sentence_transformers import SentenceTransformer
+import numpy as np
+from fastembed import TextEmbedding
 
 MODEL_NAME = "BAAI/bge-small-en-v1.5"
 COLLECTION_NAME = "insurance_policies"
@@ -9,16 +11,29 @@ QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 CHROMA_DIR = BASE_DIR / "data" / "chroma"
+FASTEMBED_CACHE_DIR = os.getenv("FASTEMBED_CACHE_DIR", str(BASE_DIR / ".fastembed_cache"))
 
 # Keep model and collection in memory so we only load them once
 _model = None
 _collection = None
 
 
+def encode_texts(model: TextEmbedding, texts: list[str]) -> list[list[float]]:
+    """Embed texts with fastembed and return L2-normalized float lists."""
+    vectors = []
+    for vec in model.embed(texts):
+        arr = np.asarray(vec, dtype=np.float32)
+        norm = float(np.linalg.norm(arr))
+        if norm > 0:
+            arr = arr / norm
+        vectors.append(arr.tolist())
+    return vectors
+
+
 def _get_resources():
     global _model, _collection
     if _model is None:
-        _model = SentenceTransformer(MODEL_NAME)
+        _model = TextEmbedding(model_name=MODEL_NAME, cache_dir=FASTEMBED_CACHE_DIR)
     if _collection is None:
         client = chromadb.PersistentClient(path=str(CHROMA_DIR))
         _collection = client.get_or_create_collection(
@@ -66,7 +81,7 @@ def search(
 
     # Optionally add BGE query prefix before embedding (chunks stay unprefixed)
     query_text = f"{QUERY_PREFIX}{question}" if USE_QUERY_PREFIX else question
-    query_embedding = model.encode([query_text], normalize_embeddings=True).tolist()
+    query_embedding = encode_texts(model, [query_text])
 
     query_kwargs = {
         "query_embeddings": query_embedding,

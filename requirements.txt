@@ -1,5 +1,5 @@
 pymupdf
-sentence-transformers
+fastembed
 chromadb
 rank-bm25
 google-genai

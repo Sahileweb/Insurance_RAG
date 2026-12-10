@@ -40,6 +40,16 @@ async def lifespan(_app: FastAPI):
         init_db()
     except Exception as exc:
         print(f"Database initialization skipped/failed at startup: {exc}")
+
+    # Preload embedding model and BM25 index once at startup
+    try:
+        from src.bm25_search import _get_bm25
+        from src.search import _get_resources
+
+        _get_resources()
+        _get_bm25(source=None)
+    except Exception as exc:
+        print(f"RAG model/index preload skipped/failed at startup: {exc}")
     yield
 
 

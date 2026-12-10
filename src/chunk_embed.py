@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 from uuid import uuid4
 import chromadb
-from sentence_transformers import SentenceTransformer
+from fastembed import TextEmbedding
 
 # Chunking and model settings (easy to adjust)
 CHUNK_SIZE = 300
@@ -16,7 +16,7 @@ if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
 from src.parse import extract_pdf_pages
-from src.search import _get_resources, reset_collection_cache
+from src.search import FASTEMBED_CACHE_DIR, _get_resources, encode_texts, reset_collection_cache
 from src.bm25_search import rebuild_bm25
 
 PAGES_FILE = BASE_DIR / "data" / "pages.json"
@@ -113,7 +113,7 @@ def add_pdf(path: str | Path, company_name: str) -> int:
         return 0
 
     model, collection = _get_resources()
-    embeddings = model.encode(documents, normalize_embeddings=True).tolist()
+    embeddings = encode_texts(model, documents)
     _add_in_batches(collection, ids, documents, embeddings, metadatas)
     rebuild_bm25()
     return len(documents)
@@ -136,8 +136,8 @@ def build_vector_db(chunk_size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) 
         return
 
     # Create embeddings for all chunks
-    model = SentenceTransformer(MODEL_NAME)
-    embeddings = model.encode(documents, normalize_embeddings=True).tolist()
+    model = TextEmbedding(model_name=MODEL_NAME, cache_dir=FASTEMBED_CACHE_DIR)
+    embeddings = encode_texts(model, documents)
 
     # Save chunks, embeddings, and metadata in persistent ChromaDB
     client = chromadb.PersistentClient(path=str(CHROMA_DIR))
