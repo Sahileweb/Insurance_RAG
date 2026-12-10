@@ -1,0 +1,12 @@
+pymupdf
+sentence-transformers
+chromadb
+rank-bm25
+google-genai
+fastapi
+uvicorn
+python-dotenv
+streamlit
+sqlalchemy
+psycopg[binary]
+python-multipart

@@ -1,0 +1,14 @@
+# Secrets and environment variables
+.env
+
+# Python cache and virtual environments
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Next.js frontend build and dependencies
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env*.local

@@ -1,0 +1,102 @@
+[
+  {
+    "question": "What is the waiting period for pre-existing diseases in the Tata AIG Medicare policy?",
+    "correct_file": "tataaig_medicare_wording.pdf",
+    "answerable": true,
+    "answer_keyword": "36 months"
+  },
+  {
+    "question": "How many tele-consultations with a general physician are included in Tata AIG Medicare wellness services?",
+    "correct_file": "tataaig_medicare_wording.pdf",
+    "answerable": true,
+    "answer_keyword": "8 Tele"
+  },
+  {
+    "question": "What is the compassionate travel limit in Tata AIG Medicare?",
+    "correct_file": "tataaig_medicare_wording.pdf",
+    "answerable": true,
+    "answer_keyword": "20,000"
+  },
+  {
+    "question": "What is the minimum and maximum entry age for LIC Tech-Term?",
+    "correct_file": "lic_techterm_brochure.pdf",
+    "answerable": true,
+    "answer_keyword": "65 years"
+  },
+  {
+    "question": "How long is the grace period for paying premium in LIC Tech-Term?",
+    "correct_file": "lic_techterm_brochure.pdf",
+    "answerable": true,
+    "answer_keyword": "30 days"
+  },
+  {
+    "question": "Does LIC Tech-Term pay any maturity benefit if I survive the policy term?",
+    "correct_file": "lic_techterm_brochure.pdf",
+    "answerable": true,
+    "answer_keyword": "no maturity benefit"
+  },
+  {
+    "question": "How much is the road ambulance limit in ICICI Lombard Complete Health Insurance?",
+    "correct_file": "icicilombard_completehealth_wording.pdf",
+    "answerable": true,
+    "answer_keyword": "10,000"
+  },
+  {
+    "question": "What is the free look period in ICICI Lombard Complete Health Insurance?",
+    "correct_file": "icicilombard_completehealth_wording.pdf",
+    "answerable": true,
+    "answer_keyword": "15 days"
+  },
+  {
+    "question": "Which health policy has a 2 year waiting period for declared pre-existing diseases?",
+    "correct_file": "icicilombard_completehealth_wording.pdf",
+    "answerable": true,
+    "answer_keyword": "2 years"
+  },
+  {
+    "question": "For how many days before and after hospitalisation are expenses covered in HDFC ERGO Optima Secure?",
+    "correct_file": "hdfcergo_optimasecure_wording.pdf",
+    "answerable": true,
+    "answer_keyword": "180 days"
+  },
+  {
+    "question": "How much daily cash does HDFC ERGO Optima Secure give for choosing a shared room?",
+    "correct_file": "hdfcergo_optimasecure_wording.pdf",
+    "answerable": true,
+    "answer_keyword": "800"
+  },
+  {
+    "question": "What is the Secure Benefit in HDFC ERGO Optima Secure?",
+    "correct_file": "hdfcergo_optimasecure_wording.pdf",
+    "answerable": true,
+    "answer_keyword": "doubles"
+  },
+  {
+    "question": "How many network hospitals does Tata AIG Medicare have?",
+    "correct_file": null,
+    "answerable": false
+  },
+  {
+    "question": "What is the room rent limit in Bajaj Allianz Health Guard?",
+    "correct_file": null,
+    "answerable": false
+  },
+  {
+    "question": "What is the exact yearly premium of Tata AIG Medicare for a 40 year old with 10 lakh cover?",
+    "correct_file": null,
+    "answerable": false
+  },
+  {
+  "question": "What is the room rent limit in HDFC ERGO Optima Secure?",
+  "correct_file": "hdfcergo_optimasecure_wording.pdf",
+  "answerable": true,
+  "answer_keyword": "At Actuals"
+  },
+  {
+  "question": "How much is the private room limit for HDFC ERGO Optima Secure?",
+  "correct_file": "hdfcergo_optimasecure_wording.pdf",
+  "answerable": true,
+  "answer_keyword": "At Actuals"
+  }
+  
+]
