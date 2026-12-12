@@ -7,30 +7,27 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
-from src.search import search, build_where_filter, CHROMA_DIR, COLLECTION_NAME
+from src.search import search, CHROMA_DIR, COLLECTION_NAME
 
 RRF_CONSTANT = 60
 TOP_CANDIDATES = 20
 
-# Cache BM25 index and chunk data per source filter so we only build once
-_bm25_cache: dict[str | None, tuple[BM25Okapi | None, list[dict]]] = {}
+# Single shared BM25 index and chunk list in memory
+_bm25: BM25Okapi | None = None
+_chunks: list[dict] = []
 
 
-def _get_bm25(source: str | None = None) -> tuple[BM25Okapi | None, list[dict]]:
-    if source in _bm25_cache:
-        return _bm25_cache[source]
+def _get_bm25() -> tuple[BM25Okapi | None, list[dict]]:
+    global _bm25, _chunks
+    if _bm25 is not None or _chunks:
+        return _bm25, _chunks
 
     client = chromadb.PersistentClient(path=str(CHROMA_DIR))
     collection = client.get_or_create_collection(
         name=COLLECTION_NAME,
         metadata={"hnsw:space": "cosine"},
     )
-    get_kwargs = {"include": ["documents", "metadatas"]}
-    where_filter = build_where_filter(source=source)
-    if where_filter is not None:
-        get_kwargs["where"] = where_filter
-
-    data = collection.get(**get_kwargs)
+    data = collection.get(include=["documents", "metadatas"])
     docs = data.get("documents") or []
     metas = data.get("metadatas") or []
 
@@ -42,19 +39,22 @@ def _get_bm25(source: str | None = None) -> tuple[BM25Okapi | None, list[dict]]:
             "company": meta["company"],
             "file_name": meta["file_name"],
             "page_number": meta["page_number"],
+            "source": meta.get("source"),
         })
         # Lowercase and split prefixed text into words for BM25 matching
         tokenized_corpus.append(doc.lower().split())
 
-    bm25 = BM25Okapi(tokenized_corpus) if tokenized_corpus else None
-    _bm25_cache[source] = (bm25, chunks)
-    return bm25, chunks
+    _chunks = chunks
+    _bm25 = BM25Okapi(tokenized_corpus) if tokenized_corpus else None
+    return _bm25, _chunks
 
 
 def rebuild_bm25() -> None:
-    """Clear cached BM25 indexes and rebuild the main index from ChromaDB."""
-    _bm25_cache.clear()
-    _get_bm25(source=None)
+    """Reset and rebuild the single shared BM25 index from ChromaDB."""
+    global _bm25, _chunks
+    _bm25 = None
+    _chunks = []
+    _get_bm25()
 
 
 def bm25_search(
@@ -64,7 +64,7 @@ def bm25_search(
     source: str | None = None,
 ) -> list[dict]:
     """Run BM25 keyword search over chunks stored in ChromaDB."""
-    bm25, chunks = _get_bm25(source=source)
+    bm25, chunks = _get_bm25()
     if bm25 is None or not chunks:
         return []
 
@@ -73,7 +73,8 @@ def bm25_search(
 
     candidate_indices = [
         i for i, chunk in enumerate(chunks)
-        if not company or chunk["company"] == company
+        if (not company or chunk["company"] == company)
+        and (not source or chunk.get("source") == source)
     ]
     if not candidate_indices:
         return []

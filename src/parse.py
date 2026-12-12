@@ -1,6 +1,5 @@
 import json
 from pathlib import Path
-import fitz  # PyMuPDF
 
 # Project folders and output file path
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -16,6 +15,8 @@ def clean_text(text: str) -> str:
 
 def extract_pdf_pages(pdf_path: Path, company: str | None = None) -> list[dict]:
     """Extract cleaned non-empty page records from a single PDF file."""
+    import fitz  # Lazy-import PyMuPDF only when parsing/uploading PDFs
+
     resolved_company = company or pdf_path.stem.split("_")[0]
     pages_data = []
     doc = fitz.open(pdf_path)

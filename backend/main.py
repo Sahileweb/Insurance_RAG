@@ -5,6 +5,7 @@ import time
 from pathlib import Path
 
 import chromadb
+import psutil
 from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from google.genai.errors import ClientError
@@ -47,7 +48,7 @@ async def lifespan(_app: FastAPI):
         from src.search import _get_resources
 
         _get_resources()
-        _get_bm25(source=None)
+        _get_bm25()
     except Exception as exc:
         print(f"RAG model/index preload skipped/failed at startup: {exc}")
     yield
@@ -91,6 +92,13 @@ def _run_answer_safe(question: str, company: str | None = None) -> dict:
         raise HTTPException(status_code=502, detail=f"Gemini API error: {exc}") from exc
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Failed to generate answer: {exc}") from exc
+
+
+@app.get("/api/debug/memory")
+def debug_memory():
+    """Return current process RSS memory in MB."""
+    rss_mb = psutil.Process().memory_info().rss / (1024 * 1024)
+    return {"rss_mb": round(rss_mb, 2)}
 
 
 @app.get("/api/health")

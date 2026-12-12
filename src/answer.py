@@ -11,7 +11,6 @@ if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
 from src.bm25_search import hybrid_search
-from src.chunk_embed import add_pdf
 
 # Gemini model name (easy to change in one place)
 MODEL_NAME = "gemini-3.6-flash"

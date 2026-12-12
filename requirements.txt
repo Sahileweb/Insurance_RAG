@@ -10,3 +10,4 @@ streamlit
 sqlalchemy
 psycopg[binary]
 python-multipart
+psutil

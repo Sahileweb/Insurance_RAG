@@ -33,7 +33,11 @@ def encode_texts(model: TextEmbedding, texts: list[str]) -> list[list[float]]:
 def _get_resources():
     global _model, _collection
     if _model is None:
-        _model = TextEmbedding(model_name=MODEL_NAME, cache_dir=FASTEMBED_CACHE_DIR)
+        _model = TextEmbedding(
+            model_name=MODEL_NAME,
+            cache_dir=FASTEMBED_CACHE_DIR,
+            threads=1,
+        )
     if _collection is None:
         client = chromadb.PersistentClient(path=str(CHROMA_DIR))
         _collection = client.get_or_create_collection(
